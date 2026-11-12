@@ -1,0 +1,13 @@
+target/
+build/
+.gradle/
+*.class
+*.jar
+node_modules/
+dist/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.env
+application-local.properties
