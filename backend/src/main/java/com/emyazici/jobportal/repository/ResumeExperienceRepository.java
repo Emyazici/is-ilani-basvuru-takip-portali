@@ -1,0 +1,7 @@
+package com.emyazici.jobportal.repository;
+
+import com.emyazici.jobportal.entity.ResumeExperience;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ResumeExperienceRepository extends JpaRepository<ResumeExperience, Long> {
+}
