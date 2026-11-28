@@ -4,8 +4,10 @@ import ProtectedRoute from './components/ProtectedRoute'
 import RoleBasedRoute from './components/RoleBasedRoute'
 import AdminPanelPage from './pages/AdminPanelPage'
 import CandidatePanelPage from './pages/CandidatePanelPage'
+import CompanyEditPage from './pages/CompanyEditPage'
 import EmployerPanelPage from './pages/EmployerPanelPage'
 import HomePage from './pages/HomePage'
+import JobFormPage from './pages/JobFormPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
@@ -24,6 +26,9 @@ function App() {
           </Route>
           <Route element={<RoleBasedRoute roles={['EMPLOYER']} />}>
             <Route path="employer" element={<EmployerPanelPage />} />
+            <Route path="employer/company" element={<CompanyEditPage />} />
+            <Route path="employer/jobs/new" element={<JobFormPage />} />
+            <Route path="employer/jobs/:id/edit" element={<JobFormPage />} />
           </Route>
           <Route element={<RoleBasedRoute roles={['ADMIN']} />}>
             <Route path="admin" element={<AdminPanelPage />} />
