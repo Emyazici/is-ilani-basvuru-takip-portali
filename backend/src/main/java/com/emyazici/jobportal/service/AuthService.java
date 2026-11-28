@@ -8,9 +8,11 @@ import com.emyazici.jobportal.entity.Role;
 import com.emyazici.jobportal.entity.User;
 import com.emyazici.jobportal.exception.BadRequestException;
 import com.emyazici.jobportal.exception.ConflictException;
+import com.emyazici.jobportal.exception.TooManyRequestsException;
 import com.emyazici.jobportal.exception.UnauthorizedException;
 import com.emyazici.jobportal.repository.UserRepository;
 import com.emyazici.jobportal.security.JwtService;
+import com.emyazici.jobportal.security.LoginAttemptService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
@@ -31,15 +33,17 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final LoginAttemptService loginAttemptService;
 
     public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
                        AuthenticationManager authenticationManager, JwtService jwtService,
-                       RefreshTokenService refreshTokenService) {
+                       RefreshTokenService refreshTokenService, LoginAttemptService loginAttemptService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     // Controller access token'ı gövdeye, refresh token'ı cookie'ye yazar
@@ -68,15 +72,22 @@ public class AuthService {
         return UserResponse.from(userRepository.save(user));
     }
 
-    public LoginResult login(LoginRequest request) {
+    public LoginResult login(LoginRequest request, String clientIp) {
         String email = normalizeEmail(request.email());
+        String attemptKey = email + "|" + clientIp;
+        if (loginAttemptService.isBlocked(attemptKey)) {
+            throw new TooManyRequestsException("Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin");
+        }
+
         try {
             authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(email, request.password()));
         } catch (AuthenticationException e) {
+            loginAttemptService.loginFailed(attemptKey);
             // E-posta yok ile şifre yanlış aynı yanıtı verir; kayıtlı e-postalar dışarıdan öğrenilemez
             throw new UnauthorizedException("E-posta veya şifre hatalı");
         }
+        loginAttemptService.loginSucceeded(attemptKey);
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UnauthorizedException("E-posta veya şifre hatalı"));

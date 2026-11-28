@@ -7,6 +7,7 @@ import com.emyazici.jobportal.dto.auth.RegisterRequest;
 import com.emyazici.jobportal.dto.auth.UserResponse;
 import com.emyazici.jobportal.service.AuthService;
 import com.emyazici.jobportal.service.RefreshTokenService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -50,8 +51,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
-        AuthService.LoginResult result = authService.login(request);
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request,
+                                                           HttpServletRequest httpRequest) {
+        AuthService.LoginResult result = authService.login(request, httpRequest.getRemoteAddr());
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, refreshCookie(result.refreshToken(), refreshTokenTtl).toString())
                 .body(ApiResponse.success("Giriş başarılı", result.response()));

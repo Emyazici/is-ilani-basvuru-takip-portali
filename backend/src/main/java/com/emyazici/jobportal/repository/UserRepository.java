@@ -1,5 +1,6 @@
 package com.emyazici.jobportal.repository;
 
+import com.emyazici.jobportal.entity.Role;
 import com.emyazici.jobportal.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -10,4 +11,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
+
+    boolean existsByRole(Role role);
 }
