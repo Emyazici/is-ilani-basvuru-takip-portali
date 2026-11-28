@@ -1,5 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import ProtectedRoute from './components/ProtectedRoute'
+import RoleBasedRoute from './components/RoleBasedRoute'
+import AdminPanelPage from './pages/AdminPanelPage'
+import CandidatePanelPage from './pages/CandidatePanelPage'
+import EmployerPanelPage from './pages/EmployerPanelPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -12,6 +17,19 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route element={<RoleBasedRoute roles={['CANDIDATE']} />}>
+            <Route path="candidate" element={<CandidatePanelPage />} />
+          </Route>
+          <Route element={<RoleBasedRoute roles={['EMPLOYER']} />}>
+            <Route path="employer" element={<EmployerPanelPage />} />
+          </Route>
+          <Route element={<RoleBasedRoute roles={['ADMIN']} />}>
+            <Route path="admin" element={<AdminPanelPage />} />
+          </Route>
+        </Route>
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { loginRequest, logoutRequest } from '../api/auth'
-import { refreshSession, setAccessToken } from '../api/client'
+import { refreshSession, setAccessToken, setSessionExpiredHandler } from '../api/client'
 import { AuthContext } from './AuthContext'
 
 export function AuthProvider({ children }) {
@@ -13,6 +13,12 @@ export function AuthProvider({ children }) {
       .then((data) => setUser(data.user))
       .catch(() => setUser(null))
       .finally(() => setLoading(false))
+  }, [])
+
+  // Interceptor'ın yenileyemediği oturumda kullanıcı düşürülür; korumalı sayfa girişe yönlendirir
+  useEffect(() => {
+    setSessionExpiredHandler(() => setUser(null))
+    return () => setSessionExpiredHandler(null)
   }, [])
 
   const login = useCallback(async (email, password) => {
