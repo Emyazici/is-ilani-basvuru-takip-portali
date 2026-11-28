@@ -1,12 +1,19 @@
 package com.emyazici.jobportal.service;
 
+import com.emyazici.jobportal.dto.auth.AuthResponse;
+import com.emyazici.jobportal.dto.auth.LoginRequest;
 import com.emyazici.jobportal.dto.auth.RegisterRequest;
 import com.emyazici.jobportal.dto.auth.UserResponse;
 import com.emyazici.jobportal.entity.Role;
 import com.emyazici.jobportal.entity.User;
 import com.emyazici.jobportal.exception.BadRequestException;
 import com.emyazici.jobportal.exception.ConflictException;
+import com.emyazici.jobportal.exception.UnauthorizedException;
 import com.emyazici.jobportal.repository.UserRepository;
+import com.emyazici.jobportal.security.JwtService;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +28,22 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       AuthenticationManager authenticationManager, JwtService jwtService,
+                       RefreshTokenService refreshTokenService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
+    }
+
+    // Controller access token'ı gövdeye, refresh token'ı cookie'ye yazar
+    public record LoginResult(AuthResponse response, String refreshToken) {
     }
 
     @Transactional
@@ -47,6 +66,47 @@ public class AuthService {
         user.setFullName(request.fullName().trim());
         user.setRole(request.role());
         return UserResponse.from(userRepository.save(user));
+    }
+
+    public LoginResult login(LoginRequest request) {
+        String email = normalizeEmail(request.email());
+        try {
+            authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, request.password()));
+        } catch (AuthenticationException e) {
+            // E-posta yok ile şifre yanlış aynı yanıtı verir; kayıtlı e-postalar dışarıdan öğrenilemez
+            throw new UnauthorizedException("E-posta veya şifre hatalı");
+        }
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UnauthorizedException("E-posta veya şifre hatalı"));
+        String refreshToken = refreshTokenService.create(user);
+        return new LoginResult(toAuthResponse(user), refreshToken);
+    }
+
+    // Rotation yok: refresh token aynı kalır, yalnız yeni access token üretilir
+    public AuthResponse refresh(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new UnauthorizedException("Oturum bulunamadı");
+        }
+        return toAuthResponse(refreshTokenService.validate(refreshToken));
+    }
+
+    public void logout(String refreshToken) {
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            refreshTokenService.revoke(refreshToken);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse me(Long userId) {
+        return userRepository.findById(userId)
+                .map(UserResponse::from)
+                .orElseThrow(() -> new UnauthorizedException("Kullanıcı bulunamadı"));
+    }
+
+    private AuthResponse toAuthResponse(User user) {
+        return new AuthResponse(jwtService.createAccessToken(user), UserResponse.from(user));
     }
 
     // Locale.ROOT: Türkçe yerel ayarda "I" harfinin "ı" olmasını önler
