@@ -18,16 +18,22 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import java.util.Set;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private static final String[] PUBLIC_AUTH_URLS = {
+            "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout"};
 
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
@@ -52,9 +58,7 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         // Kural sırası önemli: ilk eşleşen uygulanır
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/auth/register", "/api/auth/login",
-                                "/api/auth/refresh", "/api/auth/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, PUBLIC_AUTH_URLS).permitAll()
                         .requestMatchers("/api/candidate/**").hasRole("CANDIDATE")
                         .requestMatchers("/api/employer/**").hasRole("EMPLOYER")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
@@ -65,6 +69,7 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        .bearerTokenResolver(bearerTokenResolver())
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
                         // Resource server'ın kendi boş gövdeli 401/403'ü yerine bizimkiler
                         .authenticationEntryPoint(authenticationEntryPoint)
@@ -73,6 +78,14 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler));
         return http.build();
+    }
+
+    // Açık auth uçlarında Authorization başlığı yok sayılır. Yoksa süresi dolmuş token,
+    // permitAll olsa bile refresh ve logout isteklerini 401 ile reddettirir.
+    private BearerTokenResolver bearerTokenResolver() {
+        Set<String> publicUrls = Set.of(PUBLIC_AUTH_URLS);
+        DefaultBearerTokenResolver defaultResolver = new DefaultBearerTokenResolver();
+        return request -> publicUrls.contains(request.getRequestURI()) ? null : defaultResolver.resolve(request);
     }
 
     @Bean
