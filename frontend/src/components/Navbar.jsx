@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { PUBLIC_JOBS_URL } from '../publicPages'
 import { ROLE_HOME, ROLE_LABELS } from '../roles'
 
 export default function Navbar() {
@@ -20,6 +21,9 @@ export default function Navbar() {
 
         {user ? (
           <div className="navbar-nav ms-auto align-items-center">
+            <a className="nav-link" href={PUBLIC_JOBS_URL}>
+              İlanlar
+            </a>
             <NavLink className="nav-link" to={ROLE_HOME[user.role]}>
               {ROLE_LABELS[user.role]} paneli
             </NavLink>
@@ -30,6 +34,9 @@ export default function Navbar() {
           </div>
         ) : (
           <div className="navbar-nav ms-auto">
+            <a className="nav-link" href={PUBLIC_JOBS_URL}>
+              İlanlar
+            </a>
             <NavLink className="nav-link" to="/login">
               Giriş
             </NavLink>

@@ -1,0 +1,4 @@
+/* İlan açıklamasındaki satır sonları korunur (th:utext'e gerek kalmaz) */
+.text-pre-line {
+    white-space: pre-line;
+}

@@ -2,8 +2,11 @@ package com.emyazici.jobportal.service;
 
 import com.emyazici.jobportal.dto.job.JobRequest;
 import com.emyazici.jobportal.dto.job.JobResponse;
+import com.emyazici.jobportal.dto.job.PublicJobDetail;
+import com.emyazici.jobportal.dto.job.PublicJobSummary;
 import com.emyazici.jobportal.entity.Job;
 import com.emyazici.jobportal.entity.JobStatus;
+import com.emyazici.jobportal.entity.WorkType;
 import com.emyazici.jobportal.exception.ConflictException;
 import com.emyazici.jobportal.exception.ForbiddenException;
 import com.emyazici.jobportal.exception.ResourceNotFoundException;
@@ -31,6 +34,30 @@ public class JobService {
         this.companyRepository = companyRepository;
         this.applicationRepository = applicationRepository;
         this.companyService = companyService;
+    }
+
+    // ---- Herkese açık okuma (Thymeleaf sayfaları); yalnız açık ilanlar ----
+
+    @Transactional(readOnly = true)
+    public List<PublicJobSummary> latestOpenJobs() {
+        return jobRepository.findTop5ByStatusOrderByCreatedAtDesc(JobStatus.OPEN).stream()
+                .map(PublicJobSummary::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PublicJobSummary> searchOpenJobs(String keyword, WorkType workType) {
+        return jobRepository.search(JobStatus.OPEN, clean(keyword), workType).stream()
+                .map(PublicJobSummary::from)
+                .toList();
+    }
+
+    // Kapalı ilan da "bulunamadı" sayılır
+    @Transactional(readOnly = true)
+    public PublicJobDetail getOpenJob(Long jobId) {
+        return jobRepository.findByIdAndStatus(jobId, JobStatus.OPEN)
+                .map(PublicJobDetail::from)
+                .orElseThrow(() -> new ResourceNotFoundException("İlan bulunamadı"));
     }
 
     // ---- İşveren işlemleri ----

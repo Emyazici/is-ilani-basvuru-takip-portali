@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import RoleBasedRoute from './components/RoleBasedRoute'
 import AdminPanelPage from './pages/AdminPanelPage'
+import ApplyPage from './pages/ApplyPage'
 import CandidatePanelPage from './pages/CandidatePanelPage'
 import CompanyEditPage from './pages/CompanyEditPage'
 import EmployerPanelPage from './pages/EmployerPanelPage'
@@ -23,6 +24,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<RoleBasedRoute roles={['CANDIDATE']} />}>
             <Route path="candidate" element={<CandidatePanelPage />} />
+            <Route path="jobs/:id/apply" element={<ApplyPage />} />
           </Route>
           <Route element={<RoleBasedRoute roles={['EMPLOYER']} />}>
             <Route path="employer" element={<EmployerPanelPage />} />

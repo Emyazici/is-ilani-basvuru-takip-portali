@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sayfa bulunamadı')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5 text-center">
+    <h1 class="display-6">Sayfa bulunamadı</h1>
+    <p class="text-body-secondary">Aradığınız ilan kaldırılmış veya yayından çıkmış olabilir.</p>
+    <a class="btn btn-primary" th:href="@{/jobs}">İlanlara dön</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

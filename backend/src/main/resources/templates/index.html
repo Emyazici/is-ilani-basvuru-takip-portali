@@ -1,13 +1,28 @@
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>İş İlanı ve Başvuru Takip Portalı</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Ana sayfa')}"></head>
 <body>
-<main>
-    <h1>İş İlanı ve Başvuru Takip Portalı</h1>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <section class="py-4 mb-4 border-bottom">
+        <h1>İş İlanı ve Başvuru Takip Portalı</h1>
+        <p class="lead">Adaylar ilanlara başvurur ve süreci takip eder; işverenler ilan yayınlar ve başvuruları değerlendirir.</p>
+        <a class="btn btn-primary me-2" th:href="@{/jobs}">İlanlara göz at</a>
+        <a class="btn btn-outline-secondary" th:href="${links.register()}">Kayıt ol</a>
+    </section>
+
+    <section>
+        <h2 class="h4 mb-3">Son ilanlar</h2>
+        <p th:if="${#lists.isEmpty(latestJobs)}" class="text-body-secondary">Şu an açık ilan yok.</p>
+        <!-- th:replace, th:each'ten önce çalışır; bu yüzden döngü dıştaki th:block'ta -->
+        <th:block th:each="job : ${latestJobs}">
+            <div th:replace="~{fragments/job-card :: jobCard(${job})}"></div>
+        </th:block>
+        <a th:unless="${#lists.isEmpty(latestJobs)}" th:href="@{/jobs}">Tüm ilanlar →</a>
+    </section>
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

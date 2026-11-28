@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${job.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" th:object="${job}">
+    <a th:href="@{/jobs}" class="d-inline-block mb-3">← İlanlara dön</a>
+
+    <div class="row g-4">
+        <article class="col-lg-8">
+            <h1 th:text="*{title}">Başlık</h1>
+            <p class="text-body-secondary">
+                <span th:text="*{companyName}">Şirket</span>
+                <span th:if="*{location}" th:text="|· *{location}|">· Konum</span>
+            </p>
+            <p>
+                <span class="badge text-bg-primary me-1" th:text="*{workType.label}">Tip</span>
+                <span class="badge text-bg-light border" th:if="*{salaryRange}" th:text="*{salaryRange}">Maaş</span>
+            </p>
+            <!-- th:text HTML'i escape eder (XSS'e karşı); satır sonları CSS ile korunur -->
+            <div class="text-pre-line mb-4" th:text="*{description}">Açıklama</div>
+            <p class="small text-body-secondary" th:text="|Yayın tarihi: ${#temporals.format(job.postedOn, 'dd.MM.yyyy')}|">Yayın tarihi</p>
+
+            <!-- Başvuru React'te yapılır; girişsiz kullanıcı oradan giriş sayfasına yönlenir -->
+            <a class="btn btn-success btn-lg" th:href="${links.apply(job.id)}">Başvur</a>
+        </article>
+
+        <aside class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5 card-title" th:text="*{companyName}">Şirket</h2>
+                    <p class="text-body-secondary mb-2" th:if="*{companyLocation}" th:text="*{companyLocation}">Konum</p>
+                    <p class="card-text text-pre-line" th:if="*{companyDescription}" th:text="*{companyDescription}">Açıklama</p>
+                    <a th:if="*{companyWebsite}" th:href="*{companyWebsite}" th:text="*{companyWebsite}"
+                       target="_blank" rel="noopener noreferrer">Web sitesi</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

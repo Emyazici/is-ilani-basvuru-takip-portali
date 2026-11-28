@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Ana sayfa ve ilan listesinde ortak ilan kartı; job bir PublicJobSummary -->
+<div th:fragment="jobCard(job)" class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2 class="h5 card-title mb-1">
+                    <a class="text-decoration-none" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Başlık</a>
+                </h2>
+                <p class="mb-1 text-body-secondary" th:text="${job.companyName}">Şirket</p>
+            </div>
+            <span class="badge text-bg-primary" th:text="${job.workType.label}">Tip</span>
+        </div>
+        <p class="mb-0 small text-body-secondary">
+            <span th:if="${job.location}" th:text="|${job.location} · |">Konum · </span>
+            <span th:if="${job.salaryRange}" th:text="|${job.salaryRange} · |">Maaş · </span>
+            <span th:text="${#temporals.format(job.postedOn, 'dd.MM.yyyy')}">01.01.2026</span>
+        </p>
+    </div>
+</div>
+</body>
+</html>

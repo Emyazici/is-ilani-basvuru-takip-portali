@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('İlanlar')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="mb-3">Açık ilanlar</h1>
+
+    <!-- GET formu: filtreler adres çubuğunda kalır, sayfa paylaşılabilir -->
+    <form class="row g-2 mb-4" th:action="@{/jobs}" method="get">
+        <div class="col-md-6">
+            <label for="q" class="visually-hidden">Başlıkta ara</label>
+            <input id="q" name="q" type="search" class="form-control" placeholder="Başlıkta ara" maxlength="100"
+                   th:value="${q}">
+        </div>
+        <div class="col-md-3">
+            <label for="workType" class="visually-hidden">Çalışma tipi</label>
+            <select id="workType" name="workType" class="form-select">
+                <option value="">Tüm çalışma tipleri</option>
+                <option th:each="type : ${workTypes}" th:value="${type}" th:text="${type.label}"
+                        th:selected="${type == selectedType}">Tip</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Ara</button>
+            <a class="btn btn-outline-secondary" th:href="@{/jobs}" th:if="${q != null and q != '' or selectedType != null}">Temizle</a>
+        </div>
+    </form>
+
+    <p class="text-body-secondary" th:text="|${#lists.size(jobs)} ilan|">0 ilan</p>
+    <p th:if="${#lists.isEmpty(jobs)}">Aramanıza uygun açık ilan bulunamadı.</p>
+    <!-- th:replace, th:each'ten önce çalışır; bu yüzden döngü dıştaki th:block'ta -->
+        <th:block th:each="job : ${jobs}">
+            <div th:replace="~{fragments/job-card :: jobCard(${job})}"></div>
+        </th:block>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { parseApiError } from '../api/errors'
 import { useAuth } from '../context/AuthContext'
 import { ROLE_HOME } from '../roles'
 
 export default function LoginPage() {
   const { user, login } = useAuth()
-  const navigate = useNavigate()
   const location = useLocation()
 
   const [form, setForm] = useState({ email: location.state?.email ?? '', password: '' })
@@ -14,8 +13,13 @@ export default function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
+  // Korumalı bir sayfadan gelindiyse (ör. ilan detayındaki "Başvur") girişten sonra oraya dönülür
+  const from = location.state?.from
+  const redirectTo = (role) => (from ? from.pathname + from.search : ROLE_HOME[role])
+
+  // login() kullanıcıyı state'e yazınca sayfa yeniden çizilir ve yönlendirme burada olur
   if (user) {
-    return <Navigate to={ROLE_HOME[user.role]} replace />
+    return <Navigate to={redirectTo(user.role)} replace />
   }
 
   function handleChange(e) {
@@ -28,9 +32,7 @@ export default function LoginPage() {
     setError(null)
     setFieldErrors({})
     try {
-      const loggedIn = await login(form.email, form.password)
-      // Korumalı bir sayfadan gelindiyse oraya dön
-      navigate(location.state?.from?.pathname ?? ROLE_HOME[loggedIn.role], { replace: true })
+      await login(form.email, form.password)
     } catch (err) {
       const parsed = parseApiError(err)
       setError(parsed.message)
