@@ -7,11 +7,13 @@ import ApplyPage from './pages/ApplyPage'
 import CandidatePanelPage from './pages/CandidatePanelPage'
 import CompanyEditPage from './pages/CompanyEditPage'
 import EmployerPanelPage from './pages/EmployerPanelPage'
+import ExperienceFormPage from './pages/ExperienceFormPage'
 import HomePage from './pages/HomePage'
 import JobFormPage from './pages/JobFormPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
+import ResumeEditPage from './pages/ResumeEditPage'
 
 function App() {
   return (
@@ -24,6 +26,9 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<RoleBasedRoute roles={['CANDIDATE']} />}>
             <Route path="candidate" element={<CandidatePanelPage />} />
+            <Route path="candidate/resume" element={<ResumeEditPage />} />
+            <Route path="candidate/experiences/new" element={<ExperienceFormPage />} />
+            <Route path="candidate/experiences/:id/edit" element={<ExperienceFormPage />} />
             <Route path="jobs/:id/apply" element={<ApplyPage />} />
           </Route>
           <Route element={<RoleBasedRoute roles={['EMPLOYER']} />}>
