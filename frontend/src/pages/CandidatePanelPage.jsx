@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { parseApiError } from '../api/errors'
 import { getMyResume } from '../api/resume'
 import ExperienceList from '../components/ExperienceList'
+import MyApplicationsTable from '../components/MyApplicationsTable'
 import ResumeForm from '../components/ResumeForm'
+import ResumeSummary from '../components/ResumeSummary'
 
 export default function CandidatePanelPage() {
   // undefined: yükleniyor, null: özgeçmiş yok
@@ -30,7 +32,7 @@ export default function CandidatePanelPage() {
     return <p>Yükleniyor...</p>
   }
 
-  // Deneyim ve eğitim eklemeden önce özgeçmiş gerekir
+  // Deneyim/eğitim eklemek ve başvurmak için önce özgeçmiş gerekir
   if (resume === null) {
     return (
       <>
@@ -43,7 +45,6 @@ export default function CandidatePanelPage() {
     )
   }
 
-  const skills = resume.skills ? resume.skills.split(',').map((s) => s.trim()).filter(Boolean) : []
   const experiences = resume.experiences.filter((item) => item.type === 'EXPERIENCE')
   const educations = resume.experiences.filter((item) => item.type === 'EDUCATION')
 
@@ -51,28 +52,17 @@ export default function CandidatePanelPage() {
     <>
       <h1 className="mb-4">Aday paneli</h1>
 
-      <section className="card mb-4">
-        <div className="card-body">
-          <div className="d-flex justify-content-between align-items-start">
-            <div>
-              <h2 className="h5 card-title mb-1">{resume.title}</h2>
-              {resume.phone && <p className="text-body-secondary mb-1">{resume.phone}</p>}
-            </div>
-            <Link className="btn btn-sm btn-outline-primary" to="/candidate/resume">
-              Özgeçmişi düzenle
-            </Link>
-          </div>
-          {resume.summary && <p className="mt-2 mb-2" style={{ whiteSpace: 'pre-line' }}>{resume.summary}</p>}
-          {skills.length > 0 && (
-            <div className="d-flex flex-wrap gap-1 mt-2">
-              {skills.map((skill) => (
-                <span key={skill} className="badge text-bg-primary">{skill}</span>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+      <MyApplicationsTable />
 
+      <h2 className="h4 mb-2">Özgeçmişim</h2>
+      <ResumeSummary
+        resume={resume}
+        action={
+          <Link className="btn btn-sm btn-outline-primary" to="/candidate/resume">
+            Özgeçmişi düzenle
+          </Link>
+        }
+      />
       <ExperienceList title="Deneyim" type="EXPERIENCE" items={experiences} onDeleted={removeExperience} />
       <ExperienceList title="Eğitim" type="EDUCATION" items={educations} onDeleted={removeExperience} />
     </>

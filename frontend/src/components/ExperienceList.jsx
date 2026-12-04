@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { parseApiError } from '../api/errors'
 import { deleteExperience } from '../api/resume'
-import { formatMonth } from '../labels'
+import ExperienceItem from './ExperienceItem'
 
 // Bir türün (deneyim veya eğitim) kayıtları; silme sonrası liste üst bileşende güncellenir
 export default function ExperienceList({ title, type, items, onDeleted }) {
@@ -37,31 +37,19 @@ export default function ExperienceList({ title, type, items, onDeleted }) {
       {items.length === 0 && <p className="text-body-secondary">Henüz kayıt yok.</p>}
       <ul className="list-group">
         {items.map((item) => (
-          <li key={item.id} className="list-group-item">
-            <div className="d-flex justify-content-between align-items-start">
-              <div>
-                <div className="fw-semibold">{item.title}</div>
-                <div>{item.organization}</div>
-                <div className="text-body-secondary small">
-                  {formatMonth(item.startDate)} – {item.endDate ? formatMonth(item.endDate) : 'Devam ediyor'}
-                </div>
-                {item.description && <p className="mb-0 mt-1" style={{ whiteSpace: 'pre-line' }}>{item.description}</p>}
-              </div>
-              <div className="text-nowrap ms-3">
-                <Link className="btn btn-sm btn-outline-primary me-1" to={`/candidate/experiences/${item.id}/edit`}>
-                  Düzenle
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  disabled={busyId === item.id}
-                  onClick={() => remove(item)}
-                >
-                  Sil
-                </button>
-              </div>
-            </div>
-          </li>
+          <ExperienceItem key={item.id} item={item}>
+            <Link className="btn btn-sm btn-outline-primary me-1" to={`/candidate/experiences/${item.id}/edit`}>
+              Düzenle
+            </Link>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-danger"
+              disabled={busyId === item.id}
+              onClick={() => remove(item)}
+            >
+              Sil
+            </button>
+          </ExperienceItem>
         ))}
       </ul>
     </section>

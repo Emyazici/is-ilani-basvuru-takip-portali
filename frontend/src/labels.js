@@ -24,3 +24,24 @@ export function formatMonth(dateString) {
   const [year, month] = dateString.split('-').map(Number)
   return new Date(year, month - 1).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })
 }
+
+export const APPLICATION_STATUS_LABELS = {
+  APPLIED: 'Başvuruldu',
+  REVIEWING: 'İnceleniyor',
+  INTERVIEW: 'Mülakat',
+  OFFER: 'Teklif',
+  REJECTED: 'Reddedildi',
+}
+
+// Bootstrap rozet sınıfları
+export const APPLICATION_STATUS_BADGES = {
+  APPLIED: 'text-bg-secondary',
+  REVIEWING: 'text-bg-info',
+  INTERVIEW: 'text-bg-primary',
+  OFFER: 'text-bg-success',
+  REJECTED: 'text-bg-danger',
+}
+
+export function formatDateTime(isoString) {
+  return new Date(isoString).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })
+}

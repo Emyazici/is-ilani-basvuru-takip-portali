@@ -66,6 +66,9 @@ export default function JobTable({ jobs, onChanged, onDeleted }) {
                 </td>
                 <td>{formatDate(job.createdAt)}</td>
                 <td className="text-end text-nowrap">
+                  <Link className="btn btn-sm btn-outline-success me-1" to={`/employer/jobs/${job.id}/applications`}>
+                    Başvurular
+                  </Link>
                   <Link className="btn btn-sm btn-outline-primary me-1" to={`/employer/jobs/${job.id}/edit`}>
                     Düzenle
                   </Link>
