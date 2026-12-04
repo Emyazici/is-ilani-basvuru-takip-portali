@@ -111,7 +111,8 @@ public class JobService {
 
     // Sahiplik kontrolü tek yerde: ilan yoksa 404, başka işverenin ise 403.
     // URL kuralı yalnız rolü bilir; "ilan kimin" sorusu veriye bakmayı gerektirir.
-    private Job getOwnedJob(Long userId, Long jobId) {
+    // Başvuru servisi de kullanır; çağıranın transaction'ı içinde çalışır.
+    public Job getOwnedJob(Long userId, Long jobId) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new ResourceNotFoundException("İlan bulunamadı"));
         if (!job.getCompany().getUser().getId().equals(userId)) {

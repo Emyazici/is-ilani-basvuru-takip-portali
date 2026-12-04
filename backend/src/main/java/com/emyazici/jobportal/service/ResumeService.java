@@ -42,6 +42,12 @@ public class ResumeService {
         return toResponse(resume);
     }
 
+    // İşveren başvuru detayında adayın güncel özgeçmişini görür; yoksa null
+    @Transactional(readOnly = true)
+    public ResumeResponse findResumeOfUser(Long userId) {
+        return resumeRepository.findByUserId(userId).map(this::toResponse).orElse(null);
+    }
+
     // Kullanıcı başına tek özgeçmiş: yoksa oluşturulur, varsa güncellenir
     @Transactional
     public ResumeResponse saveMyResume(Long userId, ResumeRequest request) {
