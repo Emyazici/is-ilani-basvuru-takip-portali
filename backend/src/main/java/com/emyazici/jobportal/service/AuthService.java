@@ -8,6 +8,7 @@ import com.emyazici.jobportal.entity.Role;
 import com.emyazici.jobportal.entity.User;
 import com.emyazici.jobportal.exception.BadRequestException;
 import com.emyazici.jobportal.exception.ConflictException;
+import com.emyazici.jobportal.exception.ForbiddenException;
 import com.emyazici.jobportal.exception.TooManyRequestsException;
 import com.emyazici.jobportal.exception.UnauthorizedException;
 import com.emyazici.jobportal.repository.UserRepository;
@@ -91,6 +92,11 @@ public class AuthService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UnauthorizedException("E-posta veya şifre hatalı"));
+        // Şifre doğrulandıktan sonra bakılır: yanlış şifreyle hesabın engelli olduğu öğrenilemez.
+        // (UserDetails.disabled kullanılsaydı Spring bunu şifreden önce kontrol ederdi.)
+        if (!user.isEnabled()) {
+            throw new ForbiddenException("Hesabınız engellendi");
+        }
         String refreshToken = refreshTokenService.create(user);
         return new LoginResult(toAuthResponse(user), refreshToken);
     }

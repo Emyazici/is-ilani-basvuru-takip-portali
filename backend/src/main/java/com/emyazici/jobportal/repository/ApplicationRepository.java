@@ -10,6 +10,8 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
 
     boolean existsByJobId(Long jobId);
 
+    long countByJobId(Long jobId);
+
     boolean existsByUserIdAndJobId(Long userId, Long jobId);
 
     // Listelerde ilan/şirket ve aday aynı sorguda gelir (N+1 olmasın)

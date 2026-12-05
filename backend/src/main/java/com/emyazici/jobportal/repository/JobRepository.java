@@ -1,5 +1,6 @@
 package com.emyazici.jobportal.repository;
 
+import com.emyazici.jobportal.dto.admin.AdminJobResponse;
 import com.emyazici.jobportal.entity.Job;
 import com.emyazici.jobportal.entity.JobStatus;
 import com.emyazici.jobportal.entity.WorkType;
@@ -14,6 +15,20 @@ import java.util.Optional;
 public interface JobRepository extends JpaRepository<Job, Long> {
 
     List<Job> findByCompanyIdOrderByCreatedAtDesc(Long companyId);
+
+    long countByStatus(JobStatus status);
+
+    // Yönetici listesi: şirket adı ve başvuru sayısı tek sorguda (her ilan için ayrı sayım sorgusu yok)
+    @Query("""
+            SELECT new com.emyazici.jobportal.dto.admin.AdminJobResponse(
+                j.id, j.title, c.name, j.status, j.createdAt, COUNT(a.id))
+            FROM Job j
+            JOIN j.company c
+            LEFT JOIN Application a ON a.job = j
+            GROUP BY j.id, j.title, c.name, j.status, j.createdAt
+            ORDER BY j.createdAt DESC
+            """)
+    List<AdminJobResponse> findAllForAdmin();
 
     // Herkese açık sayfalar şirket adını da gösterir. @EntityGraph şirketi aynı sorguda
     // JOIN ile getirir; yoksa her ilan için ayrı bir şirket sorgusu çalışır (N+1).

@@ -51,21 +51,30 @@ public class RefreshTokenService {
         return token;
     }
 
-    // Kayıt var mı, iptal edilmiş mi, süresi dolmuş mu
+    // Kayıt var mı, iptal edilmiş mi, süresi dolmuş mu, kullanıcı engelli mi
     @Transactional(readOnly = true)
     public User validate(String token) {
         RefreshToken refreshToken = refreshTokenRepository.findByToken(hash(token))
                 .filter(rt -> !rt.isRevoked())
                 .filter(rt -> rt.getExpiryDate().isAfter(Instant.now()))
                 .orElseThrow(() -> new UnauthorizedException("Oturum geçersiz, tekrar giriş yapın"));
-        User user = refreshToken.getUser();
-        user.getEmail(); // LAZY ilişki transaction içinde yüklensin
+        User user = refreshToken.getUser(); // LAZY ilişki transaction içinde yüklenir
+        if (!user.isEnabled()) {
+            throw new UnauthorizedException("Oturum geçersiz, tekrar giriş yapın");
+        }
         return user;
     }
 
     @Transactional
     public void revoke(String token) {
         refreshTokenRepository.findByToken(hash(token))
+                .ifPresent(rt -> rt.setRevoked(true));
+    }
+
+    // Yönetici kullanıcıyı engellediğinde oturum yenilenemesin (kullanıcı başına tek token)
+    @Transactional
+    public void revokeAllOf(Long userId) {
+        refreshTokenRepository.findByUserId(userId)
                 .ifPresent(rt -> rt.setRevoked(true));
     }
 
