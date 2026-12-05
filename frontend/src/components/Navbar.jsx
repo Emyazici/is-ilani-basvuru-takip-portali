@@ -24,6 +24,9 @@ export default function Navbar() {
             <a className="nav-link" href={PUBLIC_JOBS_URL}>
               İlanlar
             </a>
+            <NavLink className="nav-link" to="/remote-jobs">
+              Uzaktan ilanlar
+            </NavLink>
             <NavLink className="nav-link" to={ROLE_HOME[user.role]}>
               {ROLE_LABELS[user.role]} paneli
             </NavLink>
@@ -37,6 +40,9 @@ export default function Navbar() {
             <a className="nav-link" href={PUBLIC_JOBS_URL}>
               İlanlar
             </a>
+            <NavLink className="nav-link" to="/remote-jobs">
+              Uzaktan ilanlar
+            </NavLink>
             <NavLink className="nav-link" to="/login">
               Giriş
             </NavLink>

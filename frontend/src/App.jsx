@@ -16,6 +16,7 @@ import JobFormPage from './pages/JobFormPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
+import RemoteJobsPage from './pages/RemoteJobsPage'
 import ResumeEditPage from './pages/ResumeEditPage'
 
 function App() {
@@ -25,6 +26,8 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        {/* Remotive şartı: girişsiz açılır */}
+        <Route path="remote-jobs" element={<RemoteJobsPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<RoleBasedRoute roles={['CANDIDATE']} />}>

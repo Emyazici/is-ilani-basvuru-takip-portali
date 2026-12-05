@@ -45,3 +45,19 @@ export const APPLICATION_STATUS_BADGES = {
 export function formatDateTime(isoString) {
   return new Date(isoString).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })
 }
+
+// Remotive'in job_type değerleri; bilinmeyen değer olduğu gibi gösterilir
+export const REMOTE_JOB_TYPE_LABELS = {
+  full_time: 'Tam zamanlı',
+  part_time: 'Yarı zamanlı',
+  contract: 'Sözleşmeli',
+  freelance: 'Serbest',
+  internship: 'Staj',
+  other: 'Diğer',
+}
+
+// Backend LocalDate'i "2026-12-02" olarak gönderir; new Date(metin) UTC sayacağı için parçalanır
+export function formatLocalDate(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number)
+  return new Date(year, month - 1, day).toLocaleDateString('tr-TR')
+}
