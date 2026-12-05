@@ -18,6 +18,10 @@ public class FrontendLinks {
         return baseUrl + "/register";
     }
 
+    public String remoteJobs() {
+        return baseUrl + "/remote-jobs";
+    }
+
     public String apply(Long jobId) {
         return baseUrl + "/jobs/" + jobId + "/apply";
     }

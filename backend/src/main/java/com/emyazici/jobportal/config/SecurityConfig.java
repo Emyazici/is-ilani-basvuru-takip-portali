@@ -35,6 +35,9 @@ public class SecurityConfig {
     private static final String[] PUBLIC_AUTH_URLS = {
             "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout"};
 
+    // Girişsiz okunan API uçları (ör. Remotive ilanları)
+    private static final String PUBLIC_API_PREFIX = "/api/public/";
+
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
@@ -59,6 +62,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Kural sırası önemli: ilk eşleşen uygulanır
                         .requestMatchers(HttpMethod.POST, PUBLIC_AUTH_URLS).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_API_PREFIX + "**").permitAll()
                         .requestMatchers("/api/candidate/**").hasRole("CANDIDATE")
                         .requestMatchers("/api/employer/**").hasRole("EMPLOYER")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
@@ -80,12 +84,16 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Açık auth uçlarında Authorization başlığı yok sayılır. Yoksa süresi dolmuş token,
-    // permitAll olsa bile refresh ve logout isteklerini 401 ile reddettirir.
+    // Açık uçlarda Authorization başlığı yok sayılır. Yoksa süresi dolmuş token, permitAll olsa bile
+    // isteği 401 ile reddettirir (refresh, logout ve girişli kullanıcının açık sayfaları).
     private BearerTokenResolver bearerTokenResolver() {
         Set<String> publicUrls = Set.of(PUBLIC_AUTH_URLS);
         DefaultBearerTokenResolver defaultResolver = new DefaultBearerTokenResolver();
-        return request -> publicUrls.contains(request.getRequestURI()) ? null : defaultResolver.resolve(request);
+        return request -> {
+            String uri = request.getRequestURI();
+            boolean isPublic = publicUrls.contains(uri) || uri.startsWith(PUBLIC_API_PREFIX);
+            return isPublic ? null : defaultResolver.resolve(request);
+        };
     }
 
     @Bean
