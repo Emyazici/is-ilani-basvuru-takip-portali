@@ -38,6 +38,16 @@ public class SecurityConfig {
     // Girişsiz okunan API uçları (ör. Remotive ilanları)
     private static final String PUBLIC_API_PREFIX = "/api/public/";
 
+    // React sayfaları (SpaController) ve build dosyaları. Yalnız HTML/JS döner; veri güvenliği API'de.
+    // Rol kontrolünü sayfada React, veride API yapar.
+    private static final String[] SPA_ROUTES = {
+            "/login", "/register", "/remote-jobs",
+            "/candidate", "/candidate/**",
+            "/employer", "/employer/**",
+            "/admin",
+            "/jobs/*/apply",
+            "/index.html", "/assets/**"};
+
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
@@ -69,6 +79,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/**").authenticated()
                         // Thymeleaf sayfaları ve statik dosyalar
                         .requestMatchers(HttpMethod.GET, "/", "/jobs", "/jobs/*").permitAll()
+                        // React sayfaları; /api kurallarından sonra, denyAll'dan önce
+                        .requestMatchers(HttpMethod.GET, SPA_ROUTES).permitAll()
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll())
