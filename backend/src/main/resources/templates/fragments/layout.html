@@ -16,9 +16,8 @@
         <div class="navbar-nav ms-auto">
             <a class="nav-link" th:href="@{/jobs}">İlanlar</a>
             <a class="nav-link" th:href="${links.remoteJobs()}">Uzaktan ilanlar</a>
-            <!-- Giriş ve kayıt React uygulamasında -->
-            <a class="nav-link" th:href="${links.login()}">Giriş</a>
-            <a class="nav-link" th:href="${links.register()}">Kayıt ol</a>
+            <!-- Sunucu oturumu bilmez; React girişliyi paneline, girişsizi giriş sayfasına yönlendirir -->
+            <a class="nav-link" th:href="${links.login()}">Hesabım</a>
         </div>
     </div>
 </nav>
