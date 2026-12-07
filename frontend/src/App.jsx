@@ -30,13 +30,14 @@ function App() {
         <Route path="remote-jobs" element={<RemoteJobsPage />} />
 
         <Route element={<ProtectedRoute />}>
+          {/* Rol kontrolü sayfanın içinde: aday olmayana yönlendirme yerine açıklama gösterilir */}
+          <Route path="jobs/:id/apply" element={<ApplyPage />} />
           <Route element={<RoleBasedRoute roles={['CANDIDATE']} />}>
             <Route path="candidate" element={<CandidatePanelPage />} />
             <Route path="candidate/resume" element={<ResumeEditPage />} />
             <Route path="candidate/experiences/new" element={<ExperienceFormPage />} />
             <Route path="candidate/experiences/:id/edit" element={<ExperienceFormPage />} />
             <Route path="candidate/applications/:id" element={<CandidateApplicationPage />} />
-            <Route path="jobs/:id/apply" element={<ApplyPage />} />
           </Route>
           <Route element={<RoleBasedRoute roles={['EMPLOYER']} />}>
             <Route path="employer" element={<EmployerPanelPage />} />

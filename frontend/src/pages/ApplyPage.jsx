@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { applyToJob, getJobForApply } from '../api/applications'
+import { useAuth } from '../context/AuthContext'
 import { parseApiError } from '../api/errors'
 import { getMyResume } from '../api/resume'
 import FormField from '../components/FormField'
 import { WORK_TYPE_LABELS } from '../labels'
 import { PUBLIC_JOBS_URL, publicJobUrl } from '../publicPages'
+import { ROLE_HOME, ROLE_LABELS } from '../roles'
 
 // Thymeleaf ilan detayındaki "Başvur" bağlantısı buraya gelir. Girişsiz kullanıcıyı
 // ProtectedRoute giriş sayfasına gönderir, girişten sonra buraya geri döner.
 export default function ApplyPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const isCandidate = user.role === 'CANDIDATE'
 
   const [job, setJob] = useState(undefined)
   const [hasResume, setHasResume] = useState(undefined)
@@ -23,6 +27,8 @@ export default function ApplyPage() {
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
+    // Aday olmayanın istekleri backend'de zaten reddedilir; hiç gönderilmez
+    if (!isCandidate) return
     Promise.all([getJobForApply(id), getMyResume()])
       .then(([jobData, resume]) => {
         setJob(jobData)
@@ -30,7 +36,7 @@ export default function ApplyPage() {
       })
       // Kapalı ya da olmayan ilan 404 döner; form gösterilmez
       .catch((err) => setLoadError(parseApiError(err).message))
-  }, [id])
+  }, [id, isCandidate])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -50,6 +56,18 @@ export default function ApplyPage() {
     }
   }
 
+  if (!isCandidate) {
+    return (
+      <>
+        <h1 className="h3 mb-3">İlana başvur</h1>
+        <div className="alert alert-info">
+          İlanlara yalnızca aday hesapları başvurabilir. {ROLE_LABELS[user.role]} hesabıyla giriş yaptınız.
+        </div>
+        <a className="me-3" href={publicJobUrl(id)}>İlana dön</a>
+        <Link to={ROLE_HOME[user.role]}>{ROLE_LABELS[user.role]} paneline git</Link>
+      </>
+    )
+  }
   if (loadError) {
     return (
       <>
