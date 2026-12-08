@@ -6,6 +6,8 @@ Web Tasarımı ve Programlama (BLM22441) dönem projesi, 2026-2027 Güz.
 
 **Canlı uygulama:** https://emre-jobportal.duckdns.org
 
+**GitHub:** https://github.com/Emyazici/is-ilani-basvuru-takip-portali
+
 ## Özellikler
 
 | Rol | Yapabildikleri |
